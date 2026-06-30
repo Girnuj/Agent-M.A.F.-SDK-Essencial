@@ -127,3 +127,4 @@ Money GetAllowancePerDay([Description("The name of the city.")] string cityName)
 };
 
 record Money (decimal Amount, string Currency = "USD");
+
