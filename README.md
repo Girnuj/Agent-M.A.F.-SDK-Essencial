@@ -1,64 +1,69 @@
-# Agent-M.A.F.-SDK (Advanced)
+# Agent-M.A.F.-SDK (Sesiones y Estados)
 
 [Español](README.md) | [English](README.en.md)
 
-Esta rama muestra la versión **advanced** del agente para aprender, de forma práctica, cómo integrar **tools** y **skills** con Microsoft Agent Framework en .NET.
+Esta rama explica cómo manejar **sesiones** y **estado del agente** con Microsoft Agent Framework en .NET.
 
 ## Objetivo de esta rama
 
-Implementar un agente que:
+Mostrar cómo:
 
-- Responda en streaming.
-- Use herramientas locales (function calling).
-- Use una skill de archivo para políticas de gastos.
-- Muestre llamadas a funciones, resultados y uso de tokens.
+- Crear y reutilizar sesiones del agente.
+- Mantener contexto conversacional entre mensajes.
+- Persistir historial de chat con Cosmos DB.
+- Entender el rol del `StateBag` en cada sesión.
 
-## Flujo de uso de herramientas
+## Sesiones y estado
 
-![Uso de herramientas](docs/images/image5.png)
+![Sesiones y estado](docs/images/image7.png)
 
-## Estructura principal
+Puntos clave:
 
-```text
-Agent-M.A.F.-SDK/
-├─ Agent-M.A.F.-SDK/
-│  ├─ Program.cs
-│  └─ skills/
-│     └─ expense-report/
-│        ├─ SKILL.md
-│        └─ references/
-│           └─ POLICY_FAQ.md
-├─ docs/
-│  └─ images/
-│     └─ image5.png
-└─ README.md
-```
+- La sesión mantiene estado con `Microsoft.Agents.AI.AgentSessionStateBag`.
+- El estado es thread-safe.
+- Internamente usa `ConcurrentDictionary`.
 
-## Skills y herramientas incluidas
+## Clases de sesión disponibles
 
-### Tools en `Program.cs`
+![Clases de sesión](docs/images/image6.png)
 
-- `GetHotelMaxBudget(string cityName)`
-- `GetAllowancePerDay(string cityName)`
+Resumen:
 
-### Skill de políticas
+- `ChatClientAgentSession` (`Microsoft.Agents.AI`): sesión más común para `ChatClientAgent`.
+- `WorkflowSession` (`Microsoft.Agents.AI.Workflows`): orquestación multiagente con checkpointing.
+- `DurableAgentSession` (`Microsoft.Agents.AI.DurableTask`): persistencia con Durable Task/entidades durables.
+- `A2AAgentSession` (`Microsoft.Agents.AI.A2A`): soporte para protocolo A2A.
+- `CopilotStudioAgentSession` (`Microsoft.Agents.AI.CopilotStudio`): integración con Copilot Studio.
+- `GitHubCopilotAgentSession` (`Microsoft.Agents.AI.GitHub.Copilot`): integración con GitHub Copilot.
 
-- `skills/expense-report/SKILL.md`
-- Referencia: `skills/expense-report/references/POLICY_FAQ.md`
+## Flujo de historial de chat
 
-## Prompts de prueba
+![Histórico de chat](docs/images/image9.png)
+
+En este proyecto el flujo es:
+
+1. Se crea una sesión con `CreateSessionAsync()`.
+2. Se envían mensajes con `RunAsync(...)` o `RunStreamingAsync(...)` junto a la sesión.
+3. El agente usa `ChatHistoryProvider` para recuperar y guardar historial.
+4. El `StateBag` de la sesión conserva estado útil durante la conversación.
+
+![Histórico de chat](docs/images/image8.png)
+
+## Dónde verlo en el código
+
+En `Agent-M.A.F.-SDK/Program.cs`:
+
+- Se configura `CosmosChatHistoryProvider` como proveedor de historial.
+- Se asigna en `ChatClientAgentOptions.ChatHistoryProvider`.
+- Se crea la sesión con `await aiAgent.CreateSessionAsync()`.
+- Se pasa la sesión al ejecutar el agente en streaming.
+
+## Prompts sugeridos
 
 - `cual es el precio de una noche en New York`
 - `cual es el presupuesto de viaticos diario para viajar a New York`
 - `pregunta sobre las politicas de gastos`
 
-## Qué observar en la salida
-
-- Invocación de función (`FunctionCallContent`).
-- Resultado de función (`FunctionResultContent`).
-- Uso de la skill (`SkillContent`).
-- Métricas de tokens (`UsageDetails`).
-
 ## Nota
 
-La instrucción del agente está enfocada en presupuestos de hotel, viáticos y políticas de viaje para mantener respuestas acotadas al dominio.
+Para evitar cruces de conversaciones, cada sesión debe tener una combinación única de `tenantId`, `userId` y `conversationId`.

@@ -5,6 +5,7 @@ using OpenAI.Chat;
 using System.ComponentModel;
 
 var apiKey = Environment.GetEnvironmentVariable("YOUR_API_KEY");
+var cosmosDbConnString = Environment.GetEnvironmentVariable("YOUR_AZURE_COSMOSDB");
 var model = "gpt-5-nano";
 // choose your client based on the model you want to use
 var client = new OpenAIClient(apiKey);
@@ -15,6 +16,11 @@ ChatClient chatClient = client.GetChatClient(model);
 //var prompt = "cual es el presupuesto de viaticos diario para viajar a New York"; //second tool
 //var prompt = "pregunta sobre las politicas de gastos"; // skill read
 string? prompt = null;
+
+// agents name of database, history name of container in your cosmosdb, you can change it to your own names
+var historyProvider = new CosmosChatHistoryProvider(cosmosDbConnString!, "agents", "history",
+    //data of your partition key, you can change it to your own data, the important thing is that the combination of tenantId, userId and conversationId is unique for each session
+    session => new CosmosChatHistoryProvider.State("conversationId-123", "tenantId-a", "user-1"));
 
 // proveedor que descubrirá automáticamente todas las skills
 var skillsProvider = new AgentSkillsProviderBuilder()
@@ -28,6 +34,8 @@ ChatClientAgentOptions options = new()
     AIContextProviders = [
        skillsProvider
     ],
+    //add a history provider to maintain context between messages
+    ChatHistoryProvider = historyProvider, //for default, is inmemory
     ChatOptions = new ChatOptions
     {
         Instructions = """
@@ -51,6 +59,9 @@ ChatClientAgentOptions options = new()
 
 ChatClientAgent aiAgent = new(chatClient.AsIChatClient(), options);
 
+// create a session for the agent to maintain context
+var session = await aiAgent.CreateSessionAsync();
+
 while (true)
 {
     //puedes usar los propmt de ejemplo para probar las skills y herramientas
@@ -64,7 +75,10 @@ while (true)
 
     var menssage = new Microsoft.Extensions.AI.ChatMessage(ChatRole.User, content);
 
-    await foreach (AgentResponseUpdate item in aiAgent.RunStreamingAsync(menssage))
+    //here pass the message and the session to the agent to get a streaming response
+    //the StateBag on the session is in memory if you want to persist it you can use a database or any other storage, will be use cosmosdb for this example
+    //recommended in the database partitionKey in the container, /tenantId, /userId, /conversationId
+    await foreach (AgentResponseUpdate item in aiAgent.RunStreamingAsync(menssage, session))
     {
         Console.WriteLine(item.Text);
         if (item.Contents.Any() && item.Contents[0] is UsageContent usageContent)

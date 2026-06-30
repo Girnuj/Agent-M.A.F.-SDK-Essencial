@@ -1,85 +1,69 @@
-# Agent-M.A.F.-SDK (Advanced)
+# Agent-M.A.F.-SDK (Sessions and State)
 
 [Español](README.md) | [English](README.en.md)
 
-This branch contains the **advanced** version of the agent to learn, in a practical way, how to integrate **tools** and **skills** with Microsoft Agent Framework in .NET.
+This branch explains how to handle agent **sessions** and **state** with Microsoft Agent Framework in .NET.
 
 ## Branch goal
 
-Build an agent that:
+Show how to:
 
-- Responds with streaming output.
-- Uses local tools (function calling).
-- Uses a file-based skill for expense policy questions.
-- Shows function calls, function results, and token usage.
+- Create and reuse agent sessions.
+- Keep conversational context across messages.
+- Persist chat history with Cosmos DB.
+- Understand the `StateBag` role in each session.
 
-## Tool usage flow
+## Sessions and state
 
-![Tool usage flow](docs/images/image5.png)
+![Sessions and state](docs/images/image7.png)
 
-## Tech stack
+Key points:
 
-- .NET 10
-- `Microsoft.Agents.AI.OpenAI` (v1.11.0)
-- `Microsoft.Extensions.AI`
-- `OpenAI` SDK
+- The session keeps state with `Microsoft.Agents.AI.AgentSessionStateBag`.
+- The state implementation is thread-safe.
+- Internally, it uses `ConcurrentDictionary`.
 
-## Main structure
+## Available session classes
 
-```text
-Agent-M.A.F.-SDK/
-├─ Agent-M.A.F.-SDK/
-│  ├─ Program.cs
-│  └─ skills/
-│     └─ expense-report/
-│        ├─ SKILL.md
-│        └─ references/
-│           └─ POLICY_FAQ.md
-├─ docs/
-│  └─ images/
-│     └─ image5.png
-└─ README.en.md
-```
+![Session classes](docs/images/image6.png)
 
-## Included skills and tools
+Summary:
 
-### Tools in `Program.cs`
+- `ChatClientAgentSession` (`Microsoft.Agents.AI`): most common session for `ChatClientAgent`.
+- `WorkflowSession` (`Microsoft.Agents.AI.Workflows`): multi-agent orchestration with checkpointing.
+- `DurableAgentSession` (`Microsoft.Agents.AI.DurableTask`): persistence with Durable Task/durable entities.
+- `A2AAgentSession` (`Microsoft.Agents.AI.A2A`): session for A2A protocol.
+- `CopilotStudioAgentSession` (`Microsoft.Agents.AI.CopilotStudio`): Copilot Studio integration.
+- `GitHubCopilotAgentSession` (`Microsoft.Agents.AI.GitHub.Copilot`): GitHub Copilot integration.
 
-- `GetHotelMaxBudget(string cityName)`
-- `GetAllowancePerDay(string cityName)`
+## Chat history flow
 
-### Expense policy skill
+![Chat history](docs/images/image9.png)
 
-- `skills/expense-report/SKILL.md`
-- Reference: `skills/expense-report/references/POLICY_FAQ.md`
+In this project, the flow is:
 
-## Requirements
+1. A session is created with `CreateSessionAsync()`.
+2. Messages are sent with `RunAsync(...)` or `RunStreamingAsync(...)` together with the session.
+3. The agent uses `ChatHistoryProvider` to load and store chat history.
+4. The session `StateBag` keeps useful state during the conversation.
 
-- .NET 10 SDK
-- Environment variable with your API key:
+![Chat history](docs/images/image8.png)
 
-```powershell
-$env:YOUR_API_KEY="your_api_key"
-```
+## Where this appears in code
 
-## Run
+In `Agent-M.A.F.-SDK/Program.cs`:
 
-```powershell
-dotnet run --project .\Agent-M.A.F.-SDK\Agent-M.A.F.-SDK.csproj
-```
+- `CosmosChatHistoryProvider` is configured as the history provider.
+- It is assigned in `ChatClientAgentOptions.ChatHistoryProvider`.
+- The session is created with `await aiAgent.CreateSessionAsync()`.
+- The session is passed when executing the agent in streaming mode.
 
-## Test prompts
+## Suggested prompts
 
-- `what is the hotel price for one night in New York`
+- `what is the price for one hotel night in New York`
 - `what is the daily travel allowance for New York`
 - `question about expense policies`
 
-## What to observe in the output
-
-- Function invocation (`FunctionCallContent`).
-- Function result (`FunctionResultContent`).
-- Token metrics (`UsageDetails`).
-
 ## Note
 
-The agent instruction is focused on hotel budgets, daily allowances, and travel policies to keep answers within the intended domain.
+To avoid conversation overlap, each session should have a unique combination of `tenantId`, `userId`, and `conversationId`.
