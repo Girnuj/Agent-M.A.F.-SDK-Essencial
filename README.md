@@ -1,89 +1,64 @@
-# Agent-M.A.F.-SDK (Esencial)
+# Agent-M.A.F.-SDK (Advanced)
 
 [Español](README.md) | [English](README.en.md)
 
-Proyecto base para aprender **Microsoft Agent Framework (MAF)** en .NET, con ejemplos mínimos y prácticos usando `Microsoft.Agents.AI.OpenAI`.
-Este repositorio se divide en dos branch, uno se muestra lo esencial y otro con escenarios avanzados (workflows durables, memoria, herramientas, sesiones, etc.).
+Esta rama muestra la versión **advanced** del agente para aprender, de forma práctica, cómo integrar **tools** y **skills** con Microsoft Agent Framework en .NET.
 
-## ¿Qué es Microsoft Agent Framework?
+## Objetivo de esta rama
 
-Microsoft Agent Framework es la evolución unificada de ideas de **Semantic Kernel** y **AutoGen** para construir agentes de IA.
+Implementar un agente que:
 
-- Open Source
-- Soporte para .NET y Python
-- Basado en `Microsoft.Extensions.AI` (en .NET)
+- Responda en streaming.
+- Use herramientas locales (function calling).
+- Use una skill de archivo para políticas de gastos.
+- Muestre llamadas a funciones, resultados y uso de tokens.
 
+## Flujo de uso de herramientas
 
-![Microsoft Agent Framework](docs/images/image1.png)
+![Uso de herramientas](docs/images/image5.png)
 
-## Enfoque de este repositorio
+## Estructura principal
 
-Este repo cubre **lo esencial**:
+```text
+Agent-M.A.F.-SDK/
+├─ Agent-M.A.F.-SDK/
+│  ├─ Program.cs
+│  └─ skills/
+│     └─ expense-report/
+│        ├─ SKILL.md
+│        └─ references/
+│           └─ POLICY_FAQ.md
+├─ docs/
+│  └─ images/
+│     └─ image5.png
+└─ README.md
+```
 
-- Crear y ejecutar un `ChatClientAgent`
-- Respuesta normal y en streaming
-- Uso de tokens (input/output/reasoning)
-- Salida estructurada tipada
-- Mensajes con múltiples contenidos (texto + archivo/PDF)
+## Skills y herramientas incluidas
 
-Más adelante se puede extender en otra rama con escenarios avanzados (orquestación multi-agente, workflows durables, memoria, herramientas, etc.).
+### Tools en `Program.cs`
 
-## Concepto clave: `AIAgent`
+- `GetHotelMaxBudget(string cityName)`
+- `GetAllowancePerDay(string cityName)`
 
-`AIAgent` es la clase base abstracta para agentes en `Microsoft.Agents.AI`.
+### Skill de políticas
 
-API común:
+- `skills/expense-report/SKILL.md`
+- Referencia: `skills/expense-report/references/POLICY_FAQ.md`
 
-- Ejecución del agente
-- Id, nombre y descripción
-- Manejo de sesiones
+## Prompts de prueba
 
-Tipos de agente que suelen aparecer en el ecosistema:
+- `cual es el precio de una noche en New York`
+- `cual es el presupuesto de viaticos diario para viajar a New York`
+- `pregunta sobre las politicas de gastos`
 
-- `ChatClientAgent`
-- `DelegatingAIAgent`
-- `A2AAgent`
-- `DurableAIAgent`
-- `GitHubCopilotAgent`
-- `CopilotStudioAgent`
-- `PurviewAgent`
+## Qué observar en la salida
 
-![Clase AIAgent](docs/images/image3.png)
+- Invocación de función (`FunctionCallContent`).
+- Resultado de función (`FunctionResultContent`).
+- Uso de la skill (`SkillContent`).
+- Métricas de tokens (`UsageDetails`).
 
-## Referencias de paquetes (visión rápida)
+## Nota
 
-Relación conceptual de dependencias:
-
-- `Microsoft.Extensions.AI.Abstractions` (base)
-- `Microsoft.Extensions.AI`
-- `Microsoft.Agents.AI.Abstractions`
-- `Microsoft.Agents.AI`
-- `Microsoft.Agents.AI.OpenAI`
-- `Microsoft.Agents.AI.Workflows`
-
-En este proyecto se usa directamente:
-
-- `Microsoft.Agents.AI.OpenAI` (v1.11.0)
-
-![Referencias de paquetes](docs/images/image2.png)
-
-## Requisitos
-
-- .NET 10 SDK
-- Una clave API compatible con OpenAI/Azure OpenAI para este ejemplo, pero puedes usar cualquier proveedor de `Microsoft.Extensions.AI` (Azure OpenAI, OpenAI, etc.).
-
-## Qué ver en `Program.cs`
-
-- `RunAsync(prompt)` para respuesta directa.
-- `RunStreamingAsync(prompt)` para streaming.
-- `RunAsync<IEnumerable<LargestCityResponse>>()` para salida estructurada.
-- Ejemplo de mensaje con contenido múltiple (`TextContent` + `DataContent` PDF).
-
-### Tipos de contenido
-
-![Tipos de contenido](docs/images/image4.png)
-
-## Estado
-
-Este repositorio está orientado a una **base esencial** de MAF. Ideal para entender el núcleo antes de pasar a patrones más avanzados.
-Como consumo de Skills, herramientas y sesiones, se recomienda explorar la rama `advanced` (en desarrollo).
+La instrucción del agente está enfocada en presupuestos de hotel, viáticos y políticas de viaje para mantener respuestas acotadas al dominio.

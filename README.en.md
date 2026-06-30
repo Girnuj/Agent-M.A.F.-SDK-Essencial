@@ -1,88 +1,85 @@
-# Agent-M.A.F.-SDK (Essential)
+# Agent-M.A.F.-SDK (Advanced)
 
 [Español](README.md) | [English](README.en.md)
 
-Base project to learn **Microsoft Agent Framework (MAF)** in .NET, with minimal and practical examples using `Microsoft.Agents.AI.OpenAI`.
-This repository is split into two branches: one for essentials and another for advanced scenarios (durable workflows, memory, tools, sessions, etc.).
+This branch contains the **advanced** version of the agent to learn, in a practical way, how to integrate **tools** and **skills** with Microsoft Agent Framework in .NET.
 
-## What is Microsoft Agent Framework?
+## Branch goal
 
-Microsoft Agent Framework is the unified evolution of ideas from **Semantic Kernel** and **AutoGen** to build AI agents.
+Build an agent that:
 
-- Open Source
-- Support for .NET and Python
-- Built on `Microsoft.Extensions.AI` (in .NET)
+- Responds with streaming output.
+- Uses local tools (function calling).
+- Uses a file-based skill for expense policy questions.
+- Shows function calls, function results, and token usage.
 
-![Microsoft Agent Framework](docs/images/image1.png)
+## Tool usage flow
 
-## Repository focus
+![Tool usage flow](docs/images/image5.png)
 
-This repo covers the **essentials**:
+## Tech stack
 
-- Create and run a `ChatClientAgent`
-- Standard and streaming responses
-- Token usage (input/output/reasoning)
-- Typed structured output
-- Messages with multiple content types (text + file/PDF)
-
-Later, this can be extended in another branch with advanced scenarios (multi-agent orchestration, durable workflows, memory, tools, etc.).
-
-## Key concept: `AIAgent`
-
-`AIAgent` is the abstract base class for agents in `Microsoft.Agents.AI`.
-
-Common API:
-
-- Agent execution
-- Id, name, and description
-- Session management
-
-Agent types commonly seen in the ecosystem:
-
-- `ChatClientAgent`
-- `DelegatingAIAgent`
-- `A2AAgent`
-- `DurableAIAgent`
-- `GitHubCopilotAgent`
-- `CopilotStudioAgent`
-- `PurviewAgent`
-
-![AIAgent class](docs/images/image3.png)
-
-## Package references (quick view)
-
-Conceptual dependency relationship:
-
-- `Microsoft.Extensions.AI.Abstractions` (base)
-- `Microsoft.Extensions.AI`
-- `Microsoft.Agents.AI.Abstractions`
-- `Microsoft.Agents.AI`
-- `Microsoft.Agents.AI.OpenAI`
-- `Microsoft.Agents.AI.Workflows`
-
-This project directly uses:
-
+- .NET 10
 - `Microsoft.Agents.AI.OpenAI` (v1.11.0)
+- `Microsoft.Extensions.AI`
+- `OpenAI` SDK
 
-![Package references](docs/images/image2.png)
+## Main structure
+
+```text
+Agent-M.A.F.-SDK/
+├─ Agent-M.A.F.-SDK/
+│  ├─ Program.cs
+│  └─ skills/
+│     └─ expense-report/
+│        ├─ SKILL.md
+│        └─ references/
+│           └─ POLICY_FAQ.md
+├─ docs/
+│  └─ images/
+│     └─ image5.png
+└─ README.en.md
+```
+
+## Included skills and tools
+
+### Tools in `Program.cs`
+
+- `GetHotelMaxBudget(string cityName)`
+- `GetAllowancePerDay(string cityName)`
+
+### Expense policy skill
+
+- `skills/expense-report/SKILL.md`
+- Reference: `skills/expense-report/references/POLICY_FAQ.md`
 
 ## Requirements
 
 - .NET 10 SDK
-- An API key compatible with OpenAI/Azure OpenAI for this sample, though you can use any `Microsoft.Extensions.AI` provider (Azure OpenAI, OpenAI, etc.).
+- Environment variable with your API key:
 
-## What to review in `Program.cs`
+```powershell
+$env:YOUR_API_KEY="your_api_key"
+```
 
-- `RunAsync(prompt)` for direct response.
-- `RunStreamingAsync(prompt)` for streaming.
-- `RunAsync<IEnumerable<LargestCityResponse>>()` for structured output.
-- Example of a multi-content message (`TextContent` + `DataContent` PDF).
+## Run
 
-### Content types
+```powershell
+dotnet run --project .\Agent-M.A.F.-SDK\Agent-M.A.F.-SDK.csproj
+```
 
-![Content types](docs/images/image4.png)
+## Test prompts
 
-## Status
+- `what is the hotel price for one night in New York`
+- `what is the daily travel allowance for New York`
+- `question about expense policies`
 
-This repository is focused on an **essential MAF** foundation. Ideal to understand the core before moving to advanced patterns.
-For skills, tools, and sessions usage, explore the `advanced` branch (in progress).
+## What to observe in the output
+
+- Function invocation (`FunctionCallContent`).
+- Function result (`FunctionResultContent`).
+- Token metrics (`UsageDetails`).
+
+## Note
+
+The agent instruction is focused on hotel budgets, daily allowances, and travel policies to keep answers within the intended domain.
