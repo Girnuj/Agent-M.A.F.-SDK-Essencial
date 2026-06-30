@@ -73,13 +73,6 @@ await foreach (AgentResponseUpdate item in aiAgent.RunStreamingAsync(menssage))
 }
 #endregion
 
-
-
-
-
-
-
-
 //utils detailed usage
 void PrintUsage(UsageDetails usage)
 {
@@ -93,4 +86,3 @@ void PrintUsage(UsageDetails usage)
     Console.ForegroundColor = ConsoleColor.Gray;
 }
 record LargestCityResponse(string Name, decimal Area);
-
