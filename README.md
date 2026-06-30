@@ -3,7 +3,7 @@
 [Español](README.md) | [English](README.en.md)
 
 Proyecto base para aprender **Microsoft Agent Framework (MAF)** en .NET, con ejemplos mínimos y prácticos usando `Microsoft.Agents.AI.OpenAI`.
-Este repositorio se divide en dos branch, uno se muestra lo esencial y otro con escenarios avanzados (workflows durables, memoria, herramientas, sesiones, etc.).
+Este repositorio está organizado en varias ramas: esta rama cubre lo esencial y además existen dos ramas adicionales enfocadas en temas específicos del agente.
 
 ## ¿Qué es Microsoft Agent Framework?
 
@@ -86,4 +86,8 @@ En este proyecto se usa directamente:
 ## Estado
 
 Este repositorio está orientado a una **base esencial** de MAF. Ideal para entender el núcleo antes de pasar a patrones más avanzados.
-Como consumo de Skills, herramientas y sesiones, se recomienda explorar la rama `advanced` (en desarrollo).
+
+Además de esta rama, puedes revisar:
+
+- Una rama dedicada a **Skills y Tools**.
+- Una rama dedicada a **Sessions y States del agente**.
